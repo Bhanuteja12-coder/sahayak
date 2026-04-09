@@ -14,7 +14,9 @@ services:
       - key: PYTHON_UNINSTALLER_PKGS
         value: "pip setuptools"
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: sahayak-postgres
+          property: connectionString
       - key: ALLOWED_HOSTS
         value: "sahayak-backend.onrender.com,sahayak-vaj0.onrender.com,localhost,127.0.0.1"
       - key: CORS_ALLOWED_ORIGINS

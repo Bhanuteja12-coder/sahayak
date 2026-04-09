@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 from urllib.parse import urlparse
+from urllib.parse import parse_qs
 from datetime import timedelta
 
 from dotenv import load_dotenv
@@ -101,6 +102,11 @@ def build_database_config():
     if database_url:
         parsed_url = urlparse(database_url)
         if parsed_url.scheme in {"postgres", "postgresql", "postgresql+psycopg", "postgresql+psycopg2"}:
+            query_params = parse_qs(parsed_url.query)
+            db_options = {}
+            if "sslmode" in query_params and query_params["sslmode"]:
+                db_options["sslmode"] = query_params["sslmode"][0]
+
             return {
                 "default": {
                     "ENGINE": "django.db.backends.postgresql",
@@ -110,6 +116,7 @@ def build_database_config():
                     "HOST": parsed_url.hostname or os.getenv("DB_HOST", "localhost"),
                     "PORT": parsed_url.port or os.getenv("DB_PORT", "5432"),
                     "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),
+                    "OPTIONS": db_options,
                 }
             }
 
