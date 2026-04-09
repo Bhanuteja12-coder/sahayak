@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -279,7 +280,7 @@ def generate_llm_reply(message, profile, assessments):
                     "suggested_scheme": assessments[0] if assessments else None,
                     "model_used": model,
                 }
-        except (urllib.error.URLError, urllib.error.HTTPError, KeyError, json.JSONDecodeError):
+        except (urllib.error.URLError, urllib.error.HTTPError, KeyError, json.JSONDecodeError, TimeoutError, socket.timeout, socket.error):
             continue
 
     return None

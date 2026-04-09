@@ -1,5 +1,6 @@
 import os
 
+from django.db.utils import OperationalError, ProgrammingError
 from rest_framework import status, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -87,13 +88,24 @@ def remove_saved_scheme(request, scheme_id):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def health(request):
-    seed_default_schemes()
-    return Response(
-        {
-            "message": "Sahayak API is running",
-            "schemes": Scheme.objects.count(),
-        }
-    )
+    try:
+        seed_default_schemes()
+        return Response(
+            {
+                "message": "Sahayak API is running",
+                "schemes": Scheme.objects.count(),
+                "database": "ok",
+            }
+        )
+    except (OperationalError, ProgrammingError):
+        return Response(
+            {
+                "message": "Sahayak API is running, but database is not initialized.",
+                "schemes": 0,
+                "database": "unavailable",
+            },
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
 
 
 @api_view(["POST"])
