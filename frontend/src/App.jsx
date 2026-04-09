@@ -53,6 +53,7 @@ function App() {
   const [message, setMessage] = useState("Connect with the backend to load live data.");
   const [authMessage, setAuthMessage] = useState("");
   const [eligibilityResult, setEligibilityResult] = useState(null);
+  const [schemeSearchTerm, setSchemeSearchTerm] = useState("");
   const [assistantMessages, setAssistantMessages] = useState([
     { role: "assistant", text: "Ask me which scheme fits you, what documents you need, or whether you qualify." },
   ]);
@@ -298,6 +299,29 @@ function App() {
   const handleApply = (officialUrl) => {
     window.open(officialUrl, "_blank", "noopener,noreferrer");
   };
+
+  const schemesToDisplay = schemes.length ? schemes : defaultSchemes;
+  const normalizedSchemeSearchTerm = schemeSearchTerm.trim().toLowerCase();
+  const filteredSchemes = schemesToDisplay.filter((scheme) => {
+    if (!normalizedSchemeSearchTerm) {
+      return true;
+    }
+
+    const searchableText = [
+      scheme.name,
+      scheme.description,
+      scheme.eligibility_criteria,
+      scheme.benefit_amount,
+      scheme.categories,
+      scheme.occupations,
+      scheme.locations,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(normalizedSchemeSearchTerm);
+  });
 
   const handleSaveToggle = async (schemeId) => {
     if (!isAuthenticated) {
@@ -590,6 +614,7 @@ function App() {
               onSubmit={handleEligibilitySubmit}
               loading={loading}
               result={eligibilityResult}
+              onApply={handleApply}
             />
           </section>
         ) : null}
@@ -651,8 +676,20 @@ function App() {
               <h2>Responsive cards with official apply links</h2>
             </div>
 
+            <div className="scheme-search">
+              <input
+                type="search"
+                value={schemeSearchTerm}
+                onChange={(event) => setSchemeSearchTerm(event.target.value)}
+                placeholder="Search by scheme name, benefit, category, or eligibility"
+                aria-label="Search schemes"
+              />
+            </div>
+
+            {filteredSchemes.length === 0 ? <p className="panel__note">No schemes found for this search.</p> : null}
+
             <div className="scheme-grid">
-              {(schemes.length ? schemes : defaultSchemes).map((scheme) => (
+              {filteredSchemes.map((scheme) => (
                 <SchemeCard
                   key={scheme.id}
                   scheme={scheme}
@@ -673,6 +710,7 @@ function App() {
             onSubmit={handleEligibilitySubmit}
             loading={loading}
             result={eligibilityResult}
+            onApply={handleApply}
           />
         ) : null}
 

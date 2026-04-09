@@ -1,5 +1,6 @@
-function EligibilityChecker({ form, onChange, onSubmit, loading, result }) {
-  const results = result?.results || result?.matched_schemes || [];
+function EligibilityChecker({ form, onChange, onSubmit, loading, result, onApply }) {
+  const rawResults = result?.results || result?.matched_schemes || [];
+  const results = rawResults.filter((item) => item?.eligible ?? true);
 
   return (
     <section className="panel">
@@ -43,7 +44,11 @@ function EligibilityChecker({ form, onChange, onSubmit, loading, result }) {
 
       {result ? (
         <div className={result.eligible || result.top_match ? "result result--success" : "result result--warning"}>
-          <strong>{result.message || result.top_match?.scheme?.name || "Eligibility summary"}</strong>
+          <strong>
+            {results.length
+              ? result.message || "Eligible schemes for your profile"
+              : "No schemes are fully eligible for your current profile."}
+          </strong>
           {results.length ? (
             <div className="result__list">
               {results.map((item) => (
@@ -74,10 +79,22 @@ function EligibilityChecker({ form, onChange, onSubmit, loading, result }) {
                       ))}
                     </div>
                   ) : null}
+                  <div className="result__actions">
+                    <a className="scheme-card__link" href={item.scheme.official_url} target="_blank" rel="noreferrer noopener">
+                      Official site
+                    </a>
+                    {onApply ? (
+                      <button className="button button--primary" type="button" onClick={() => onApply(item.scheme.official_url)}>
+                        Apply now
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               ))}
             </div>
-          ) : null}
+          ) : (
+            <p className="panel__note">Update your details and run eligibility again for better matches.</p>
+          )}
         </div>
       ) : null}
     </section>

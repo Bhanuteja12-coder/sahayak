@@ -437,6 +437,14 @@ textarea {
   margin-top: 20px;
 }
 
+.scheme-search {
+  margin-top: 16px;
+}
+
+.scheme-search input {
+  max-width: 560px;
+}
+
 .scheme-card {
   border-radius: 24px;
   padding: 20px;
@@ -557,6 +565,14 @@ textarea {
   display: grid;
   gap: 6px;
   color: #51657c;
+}
+
+.result__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .result__reasons {
